@@ -136,12 +136,12 @@ const CJ=["Hasil tani","Lainnya"],CB=["Pupuk & obat","Bibit","Upah","Alat & mesi
 const UNITS=["kg","ikat","buah","peti","karung","kwintal","ton","pcs","liter","pack","dus","botol"];
 const METHODS=["Tunai","Transfer","QRIS","Lainnya"],STAT=["Lunas","DP","Belum bayar"];
 const SEED=["Timun","Pepaya","Cabai merah","Cabai rawit","Tomat","Terong","Kangkung","Jagung","Semangka","Melon"];
-const VER="1.3 (8 Des 2026)",TY={jual:"Penjualan",beli:"Pembelian"},W=34;
+const VER="1.4 (8 Des 2026)",TY={jual:"Penjualan",beli:"Pembelian"},W=34;
 $("#ver").textContent="v"+VER;
 const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const opts=(a,s)=>a.map(x=>`<option${x===s?" selected":""}>${e(x)}</option>`).join("");
 const fmtN=v=>Number(v).toLocaleString("id-ID"),rp=v=>"Rp "+fmtN(Math.round(v));
-const num=v=>{const n=Number(String(v).replace(",","."));return n>0?n:0};
+const num=v=>{let s=String(v).trim();if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");else if(/^[1-9]\d{0,2}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");const n=Number(s);return n>0?n:0};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
 const pad=n=>String(n).padStart(2,"0");
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
@@ -286,7 +286,7 @@ async function load(){
   $("#cnt").textContent=notas.length?notas.length+" nota tersimpan":"";renderList();
 }
 const filtered=()=>{const q=$("#q").value.trim().toLowerCase(),m=$("#fm").value,c=$("#fc").value,t=$("#ft").value;
-  return notas.filter(n=>(!t||n.type===t)&&(!m||(n.date||"").startsWith(m))&&(!c||n.cat===c||n.items.some(i=>i.cat===c))&&(!q||(n.title+" "+n.items.map(i=>i.name+" "+(i.grade||"")+" "+(i.shop||"")).join(" ")).toLowerCase().includes(q)))};
+  return notas.filter(n=>(!t||n.type===t)&&(!m||(n.date||"").startsWith(m))&&(!c||(n.mode==="b"?n.items.some(i=>i.cat===c):n.cat===c))&&(!q||(n.title+" "+n.items.map(i=>i.name+" "+(i.grade||"")+" "+(i.shop||"")).join(" ")).toLowerCase().includes(q)))};
 let armed=null;
 function renderList(){
   const F=filtered();let inc=0,out=0,pi=0,ut=0;const by={};
@@ -307,7 +307,7 @@ $("#list").addEventListener("click",async ev=>{
     armed=null;await put({...n,deleted:true,updated:Date.now()});await load();toast("Nota dihapus");cloud()}});
 $("#csv").onclick=()=>{const F=filtered();if(!F.length)return toast("Tidak ada nota untuk diekspor");
   const q=s=>'"'+String(s).replace(/"/g,'""')+'"',R=[["Tanggal","Toko/Pelanggan","Kategori","Barang","Qty","Satuan","Harga satuan","Subtotal","Status","Metode","Catatan","Dicatat oleh","Jenis","Grade","Jam"].join(";")];
-  [...F].reverse().forEach(n=>n.items.forEach(i=>{const s=num(i.qty)&&i.price!==""?num(i.qty)*Number(i.price):"";R.push([n.date,q(i.shop||n.title),q(i.cat||n.cat),q(i.name),String(i.qty).replace(".",","),i.unit,i.price,s,n.status,n.method,q(n.note),q(n.by||""),TY[n.type],q(i.grade||""),n.time||""].join(";"))}));
+  [...F].reverse().forEach(n=>n.items.forEach(i=>{const s=num(i.qty)&&i.price!==""?num(i.qty)*Number(i.price):"";R.push([n.date,q(i.shop||n.title),q(i.cat||n.cat),q(i.name),String(num(i.qty)).replace(".",","),i.unit,i.price,s,n.status,n.method,q(n.note),q(n.by||""),TY[n.type],q(i.grade||""),n.time||""].join(";"))}));
   const z=R.length,f=t=>q(`=SUMPRODUCT((M2:M${z}="${t}")*H2:H${z})`);
   R.push(";;;;;;TOTAL PENJUALAN;"+f("Penjualan"),";;;;;;TOTAL PEMBELIAN;"+f("Pembelian"));
   dl("nota-"+today()+".csv",new Blob(["\ufeff"+R.join("\r\n")],{type:"text/csv"}));toast("CSV diunduh: buka dengan Excel")};
@@ -317,7 +317,7 @@ $("#file").onchange=async ev=>{const f=ev.target.files[0];ev.target.value="";if(
   try{const d=JSON.parse(await f.text());if(d.format!=="nota-digital"||!Array.isArray(d.notas))throw 0;
     const have=new Map(allN.map(n=>[n.id,n]));let k=0;
     for(const n of d.notas){if(!n.id||!Array.isArray(n.items))continue;const o=have.get(n.id);if(!o||(n.updated||0)>(o.updated||0)){await put(n);k++}}
-    await load();toast(k+" nota ditambahkan/diperbarui")}catch(x){toast("File backup tidak valid")}};
+    await load();toast(k+" nota ditambahkan/diperbarui");if(k){LS.set("lp","0");cloud()}}catch(x){toast("File backup tidak valid")}};
 
 /* ---- sinkron Google Sheets ---- */
 let busy=false;
