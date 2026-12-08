@@ -136,7 +136,7 @@ const CJ=["Hasil tani","Lainnya"],CB=["Pupuk & obat","Bibit","Upah","Alat & mesi
 const UNITS=["kg","ikat","buah","peti","karung","kwintal","ton","pcs","liter","pack","dus","botol"];
 const METHODS=["Tunai","Transfer","QRIS","Lainnya"],STAT=["Lunas","DP","Belum bayar"];
 const SEED=["Timun","Pepaya","Cabai merah","Cabai rawit","Tomat","Terong","Kangkung","Jagung","Semangka","Melon"];
-const VER="1.5 (8 Des 2026)",TY={jual:"Penjualan",beli:"Pembelian"},W=34;
+const VER="1.6 (8 Des 2026)",TY={jual:"Penjualan",beli:"Pembelian"},W=34;
 $("#ver").textContent="v"+VER;
 const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const opts=(a,s)=>a.map(x=>`<option${x===s?" selected":""}>${e(x)}</option>`).join("");
@@ -198,8 +198,8 @@ function setMode(m){$("#ed").hidden=m!=="edit";$("#paper").hidden=m==="edit";$("
   if(m!=="edit")$("#paper").textContent=lines(cur).join("\n");scrollTo(0,0)}
 function renderAll(){
   const j=cur.type==="jual",L=j?CJ:CB;if(!L.includes(cur.cat))cur.cat=L[0];
-  $("#v-catat").dataset.t=cur.type;$("#tj").setAttribute("aria-pressed",j);$("#tb").setAttribute("aria-pressed",!j);const bm=cur.mode==="b";$("#ma").setAttribute("aria-pressed",!bm);$("#mb").setAttribute("aria-pressed",bm);$("#lt").hidden=bm;$("#lc").hidden=bm;$("#mh").textContent=bm?(j?"Gabungan beberapa pelanggan dalam satu catatan. Tiap barang punya pelanggan dan kategori sendiri.":"Gabungan beberapa toko dalam satu catatan. Tiap barang punya toko dan kategori sendiri."):(j?"Satu pelanggan seperti struk asli. Pelanggan lain: buat nota baru.":"Satu toko seperti struk asli. Toko lain: buat nota baru.");
-  $("#cat").innerHTML=opts(L,cur.cat);$("#lc").firstChild.textContent=j?"Kategori":"Kategori bawaan";$("#tl").textContent=j?"Nama pelanggan / pembeli":"Toko / supplier";
+  $("#v-catat").dataset.t=cur.type;$("#tj").setAttribute("aria-pressed",j);$("#tb").setAttribute("aria-pressed",!j);const bm=cur.mode==="b";$("#ma").setAttribute("aria-pressed",!bm);$("#mb").setAttribute("aria-pressed",bm);$("#lt").hidden=bm;$("#lc").hidden=bm||!j;$("#lc").parentNode.style.gridTemplateColumns=bm||!j?"1fr":"";$("#mh").textContent=bm?(j?"Gabungan beberapa pelanggan dalam satu catatan. Tiap barang punya pelanggan dan kategori sendiri.":"Gabungan beberapa toko dalam satu catatan. Tiap barang punya toko dan kategori sendiri."):(j?"Satu pelanggan seperti struk asli. Pelanggan lain: buat nota baru.":"Satu toko seperti struk asli. Toko lain: buat nota baru.");
+  $("#cat").innerHTML=opts(L,cur.cat);$("#tl").textContent=j?"Nama pelanggan / pembeli":"Toko / supplier";
   $("#hdr [data-k=title]").placeholder=j?"Contoh: Pak Budi, Pengepul Pasar":"Contoh: Toko Tani Jaya";
   renderItems();
 }
@@ -241,7 +241,7 @@ $("#items").addEventListener("change",ev=>{const f=ev.target.dataset.f;if(f!=="n
   if(h){if(f==="name"&&h.unit)it.unit=h.unit;if(it.price==="")it.price=h.price;renderItems()}});
 $("#items").addEventListener("click",ev=>{if(!ev.target.matches("[data-del]"))return;
   cur.items.splice(ev.target.closest(".it").dataset.i,1);if(!cur.items.length)cur.items.push(eit());dirty=true;renderItems()});
-$("#add").onclick=()=>{cur.items.push(eit());renderItems();const n=$$("#items [data-f=name]");n[n.length-1].focus()};
+$("#add").onclick=()=>{const p=cur.items[cur.items.length-1];cur.items.push({...eit(),cat:cur.type==="beli"&&cur.mode!=="b"?p.cat||cur.cat:""});renderItems();const n=$$("#items [data-f=name]");n[n.length-1].focus()};
 $("#new").onclick=()=>{if(dirty&&!confirm("Perubahan belum disimpan. Kosongkan?"))return;fill(blank(cur.type),true)};
 $("#nj").onclick=()=>fill(blank(cur.type),true);
 
@@ -262,7 +262,7 @@ $("#rev").onclick=()=>{
 $("#chk").onchange=ev=>$("#ok").disabled=!ev.target.checked;
 $("#back").onclick=()=>setMode("edit");
 $("#ok").onclick=async()=>{
-  const j=cur.type==="jual";cur.items=cur.items.filter(i=>miss(i,j)!==null);if(!j&&cur.mode!=="b")cur.items.forEach(i=>i.cat=i.cat||cur.cat);if(tAuto){cur.time=nowT();cur.date=today()}cur.final=true;cur.updated=Date.now();
+  const j=cur.type==="jual";cur.items=cur.items.filter(i=>miss(i,j)!==null);if(!j&&cur.mode!=="b"){cur.items.forEach(i=>i.cat=i.cat||cur.cat);cur.cat=cur.items[0].cat}if(tAuto){cur.time=nowT();cur.date=today()}cur.final=true;cur.updated=Date.now();
   try{await put(cur);dirty=false;await load();setMode("done");cloud()}catch(x){toast("Gagal menyimpan: penyimpanan browser tidak tersedia")}};
 $("#ubah").onclick=()=>{cur.edited=today()+" "+nowT();renderAll();$$("[data-k]").forEach(el=>{const k=el.dataset.k;el.value=k==="paid"&&cur.paid?"Rp "+fmtN(cur.paid):cur[k]??""});tAuto=false;setMode("edit")};
 
