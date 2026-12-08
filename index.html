@@ -93,7 +93,7 @@ nav button[aria-current=page]{color:var(--acc);box-shadow:inset 0 3px 0 var(--ac
  <div id="rv" class="card g1" hidden>
   <b>Periksa sekali lagi sebelum disimpan</b>
   <ul id="warn"></ul>
-  <label class="chk"><input type="checkbox" id="chk">Nama, grade, qty, satuan, harga, dan total sudah benar</label>
+  <label class="chk"><input type="checkbox" id="chk"><span id="chkt"></span></label>
   <div class="row"><button id="back">Kembali ubah</button><button id="ok" class="pri" disabled>Konfirmasi &amp; simpan</button></div>
  </div>
  <div id="dn" class="card g1" hidden>
@@ -136,7 +136,7 @@ const CJ=["Hasil tani","Lainnya"],CB=["Pupuk & obat","Bibit","Upah","Alat & mesi
 const UNITS=["kg","ikat","buah","peti","karung","kwintal","ton","pcs","liter","pack","dus","botol"];
 const METHODS=["Tunai","Transfer","QRIS","Lainnya"],STAT=["Lunas","DP","Belum bayar"];
 const SEED=["Timun","Pepaya","Cabai merah","Cabai rawit","Tomat","Terong","Kangkung","Jagung","Semangka","Melon"];
-const VER="1.2 (8 Des 2026)",TY={jual:"Penjualan",beli:"Pembelian"},W=34;
+const VER="1.3 (8 Des 2026)",TY={jual:"Penjualan",beli:"Pembelian"},W=34;
 $("#ver").textContent="v"+VER;
 const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const opts=(a,s)=>a.map(x=>`<option${x===s?" selected":""}>${e(x)}</option>`).join("");
@@ -175,7 +175,7 @@ function lines(n){
   const item=r=>{wrap(r.name+(r.grade&&r.grade!=="Tanpa grade"?" ("+r.grade+")":"")).forEach(s=>L.push(s));
     L.push(lr(`${r.qty||"?"} ${r.unit} x ${r.price===""?"-":fmtN(r.p)}`,r.sub===null?"-":rp(r.sub)))};
   if(biz)wrap(biz.toUpperCase()).forEach(s=>L.push(ctr(s)));
-  L.push(ctr((bm?"CATATAN ":"NOTA ")+TY[n.type].toUpperCase()));
+  L.push(ctr((bm?"CATATAN ":"NOTA ")+TY[n.type].toUpperCase()+(bm?" HARIAN":"")));
   if(!bm&&n.title)wrap((j?"Pelanggan: ":"Toko: ")+n.title).forEach(s=>L.push(s));
   L.push((n.date?new Date(n.date+"T00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}):"")+" "+(n.time||""));
   if(!bm)L.push("Kategori: "+n.cat);
@@ -198,14 +198,14 @@ function setMode(m){$("#ed").hidden=m!=="edit";$("#paper").hidden=m==="edit";$("
   if(m!=="edit")$("#paper").textContent=lines(cur).join("\n");scrollTo(0,0)}
 function renderAll(){
   const j=cur.type==="jual",L=j?CJ:CB;if(!L.includes(cur.cat))cur.cat=L[0];
-  $("#v-catat").dataset.t=cur.type;$("#tj").setAttribute("aria-pressed",j);$("#tb").setAttribute("aria-pressed",!j);const bm=cur.mode==="b";$("#ma").setAttribute("aria-pressed",!bm);$("#mb").setAttribute("aria-pressed",bm);$("#lt").hidden=bm;$("#lc").hidden=bm;$("#mh").textContent=bm?"Tiap barang punya toko & kategori sendiri.":"Satu toko seperti struk asli. Toko lain: buat nota baru.";
+  $("#v-catat").dataset.t=cur.type;$("#tj").setAttribute("aria-pressed",j);$("#tb").setAttribute("aria-pressed",!j);const bm=cur.mode==="b";$("#ma").setAttribute("aria-pressed",!bm);$("#mb").setAttribute("aria-pressed",bm);$("#lt").hidden=bm;$("#lc").hidden=bm;$("#mh").textContent=bm?(j?"Gabungan beberapa pelanggan dalam satu catatan. Tiap barang punya pelanggan dan kategori sendiri.":"Gabungan beberapa toko dalam satu catatan. Tiap barang punya toko dan kategori sendiri."):(j?"Satu pelanggan seperti struk asli. Pelanggan lain: buat nota baru.":"Satu toko seperti struk asli. Toko lain: buat nota baru.");
   $("#cat").innerHTML=opts(L,cur.cat);$("#tl").textContent=j?"Nama pelanggan / pembeli":"Toko / supplier";
   $("#hdr [data-k=title]").placeholder=j?"Contoh: Pak Budi, Pengepul Pasar":"Contoh: Toko Tani Jaya";
   renderItems();
 }
 function renderItems(){
   const j=cur.type==="jual",b=cur.mode==="b";
-  $("#items").innerHTML=cur.items.map((it,i)=>`<div class="it" data-i="${i}"><div class="r1${j?" j":""}"><input data-f="name" list="names" placeholder="Nama produk" aria-label="Nama produk" value="${e(it.name)}" autocomplete="off" maxlength="80">${j?`<select data-f="grade" aria-label="Grade"><option value="">Grade</option>${opts(GR(),it.grade)}</select>`:""}</div>${b?`<div class="r3"><input data-f="shop" list="shops" placeholder="Toko / pelanggan" aria-label="Toko atau pelanggan" value="${e(it.shop||"")}" autocomplete="off" maxlength="60"><select data-f="cat" aria-label="Kategori"><option value="">Kategori</option>${opts(j?CJ:CB,it.cat)}</select></div>`:""}<div class="r2"><input data-f="qty" inputmode="decimal" placeholder="Qty" aria-label="Qty" value="${e(it.qty)}"><select data-f="unit" aria-label="Satuan"><option value="">Satuan</option>${opts(UNITS,it.unit)}</select><input data-f="price" inputmode="numeric" placeholder="Harga satuan" aria-label="Harga satuan" value="${it.price===""?"":"Rp "+fmtN(it.price)}"><button type="button" data-del aria-label="Hapus barang">×</button></div><div class="sub"></div></div>`).join("");
+  $("#items").innerHTML=cur.items.map((it,i)=>`<div class="it" data-i="${i}"><div class="r1${j?" j":""}"><input data-f="name" list="names" placeholder="Nama produk" aria-label="Nama produk" value="${e(it.name)}" autocomplete="off" maxlength="80">${j?`<select data-f="grade" aria-label="Grade"><option value="">Grade</option>${opts(GR(),it.grade)}</select>`:""}</div>${b?`<div class="r3"><input data-f="shop" list="shops" placeholder="${j?"Nama pelanggan":"Nama toko"}" aria-label="${j?"Nama pelanggan":"Nama toko"}" value="${e(it.shop||"")}" autocomplete="off" maxlength="60"><select data-f="cat" aria-label="Kategori"><option value="">Kategori</option>${opts(j?CJ:CB,it.cat)}</select></div>`:""}<div class="r2"><input data-f="qty" inputmode="decimal" placeholder="Qty" aria-label="Qty" value="${e(it.qty)}"><select data-f="unit" aria-label="Satuan"><option value="">Satuan</option>${opts(UNITS,it.unit)}</select><input data-f="price" inputmode="numeric" placeholder="Harga satuan" aria-label="Harga satuan" value="${it.price===""?"":"Rp "+fmtN(it.price)}"><button type="button" data-del aria-label="Hapus barang">×</button></div><div class="sub"></div></div>`).join("");
   upd();
 }
 function upd(){
@@ -249,16 +249,16 @@ $("#nj").onclick=()=>fill(blank(cur.type),true);
 $("#rev").onclick=()=>{
   const j=cur.type==="jual";let bad=-1,ok=0;
   cur.items.forEach((it,i)=>{const m=miss(it,j);if(m){if(m.length){if(bad<0)bad=i}else ok++}});
-  if(bad>=0){toast("Baris "+(bad+1)+" belum lengkap: isi nama"+(j?", grade":"")+(cur.mode==="b"?", toko, kategori":"")+", qty, satuan, harga");$$("#items .it")[bad].scrollIntoView({block:"center"});return}
+  if(bad>=0){toast("Baris "+(bad+1)+" belum lengkap: isi nama"+(j?", grade":"")+(cur.mode==="b"?(j?", pelanggan":", toko")+", kategori":"")+", qty, satuan, harga");$$("#items .it")[bad].scrollIntoView({block:"center"});return}
   if(!ok)return toast("Isi minimal satu barang");
   const W2=[],c=calc({...cur,items:cur.items.filter(i=>miss(i,j)!==null)}),seen={};
-  if(!cur.title.trim())W2.push(j?"Nama pelanggan kosong.":"Nama toko kosong.");
+  if(cur.mode!=="b"&&!cur.title.trim())W2.push(j?"Nama pelanggan kosong.":"Nama toko kosong.");
   if(cur.status==="DP"&&!(Number(cur.paid)>0))W2.push("Status DP tapi jumlah dibayar masih kosong.");
   c.rows.forEach(r=>{const k=r.name.trim().toLowerCase()+"|"+r.grade+"|"+(r.shop||""),h=lp(cur.type,r);
     if(seen[k])W2.push(`"${r.name}${r.grade?" "+r.grade:""}" muncul lebih dari satu baris.`);seen[k]=1;
     if(h&&Number(h.price)&&Math.abs(r.p-h.price)/h.price>.4)W2.push(`Harga ${r.name}${r.grade?" "+r.grade:""} ${rp(r.p)}, biasanya ${rp(h.price)}.`);
     if(r.q>=1000)W2.push(`Qty ${r.name} ${fmtN(r.q)} ${r.unit} sangat besar.`)});
-  $("#warn").innerHTML=W2.map(x=>`<li>${e(x)}</li>`).join("");$("#chk").checked=false;$("#ok").disabled=true;setMode("rev")};
+  $("#warn").innerHTML=W2.map(x=>`<li>${e(x)}</li>`).join("");$("#chkt").textContent="Sudah benar: nama"+(j?", grade":"")+", qty, satuan, harga"+(cur.mode==="b"?(j?", pelanggan":", toko")+", kategori":"")+", dan total";$("#chk").checked=false;$("#ok").disabled=true;setMode("rev")};
 $("#chk").onchange=ev=>$("#ok").disabled=!ev.target.checked;
 $("#back").onclick=()=>setMode("edit");
 $("#ok").onclick=async()=>{
