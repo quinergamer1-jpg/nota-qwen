@@ -12,12 +12,11 @@
 <meta name="apple-mobile-web-app-title" content="Nota">
 <title>Nota Digital</title>
 <style>
-:root{--bg:#edf0f3;--card:#fff;--ink:#17202b;--mut:#5d6b7a;--line:#d5dbe2;--acc:#0b6b5f;--accI:#fff;--warn:#b4491f;--mono:ui-monospace,Menlo,Consolas,"Courier New",monospace}
-@media(prefers-color-scheme:dark){:root{--bg:#12171d;--card:#1b222b;--ink:#e8edf2;--mut:#98a5b3;--line:#2c3641;--acc:#3cc3ad;--accI:#04201b;--warn:#f0905f}}
+:root{--bg:#eef4ff;--card:#fff;--ink:#111827;--mut:#253a75;--line:#6f87bd;--acc:#0b6b5f;--accI:#fff;--warn:#a52a2a;--mono:ui-monospace,Menlo,Consolas,"Courier New",monospace}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
-header{max-width:640px;margin:0 auto;padding:18px 16px 4px;display:flex;justify-content:space-between;align-items:baseline}
-h1{margin:0;font-size:22px}#cnt{color:var(--mut);font-size:13px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+header{max-width:640px;margin:0 auto;padding:18px 16px 4px;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:22px}#cnt{display:inline-flex;min-height:34px;align-items:center;justify-content:center;padding:6px 12px;border-radius:999px;background:var(--ink);color:#fff;font-size:14px;font-weight:900;line-height:1;white-space:nowrap;box-shadow:0 2px 6px rgb(23 32 43/25%)}#cnt:empty{display:none}
 main{max-width:640px;margin:0 auto;padding:8px 16px}
 [hidden]{display:none!important}
 #v-catat[data-t=jual]{--tc:var(--acc)}#v-catat[data-t=beli]{--tc:var(--warn)}
@@ -27,11 +26,12 @@ label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
 input,select,textarea,button{font:inherit;color:inherit}
 input,select,textarea{width:100%;min-height:42px;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
 textarea{resize:vertical}
+input::placeholder,textarea::placeholder{color:#31559b!important;opacity:1}
 :focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 button{min-height:42px;padding:8px 14px;background:var(--card);border:1px solid var(--line);border-radius:8px;cursor:pointer;font-weight:600}
-button:hover{background:var(--bg)}
+button:hover{background:#dbe7ff;border-color:#31559b;color:#15366f}
 button.pri{background:var(--acc);color:var(--accI);border-color:var(--acc)}
-button:disabled{opacity:.45;cursor:not-allowed}
+button:disabled{opacity:.55;cursor:not-allowed;background:#d7deea;color:#475569;border-color:#94a3b8}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .seg button{min-height:48px;font-size:16px}
 .seg button[aria-pressed=true]{background:var(--tc);color:var(--accI);border-color:var(--tc)}
@@ -58,17 +58,43 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
 .badge.b,.out{color:var(--warn)}.badge.b{border-color:var(--warn)}.in{color:var(--acc)}
 .nota .row{margin-top:2px}.nota .row button{min-height:36px;padding:4px 10px;font-size:14px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;border-radius:0;min-height:56px;background:none;color:var(--mut)}
-nav button[aria-current=page]{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
-#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);max-width:90%;padding:10px 16px;background:var(--ink);color:var(--bg);border-radius:8px;font-size:14px;z-index:9}
+nav{position:sticky;top:0;z-index:8;max-width:640px;margin:8px auto 0;display:flex;gap:8px;padding:8px 16px;background:var(--bg);border-bottom:2px solid var(--line)}
+nav button{flex:1;min-height:50px;border:2px solid #31559b;border-radius:10px;background:#fff;color:#15366f;font-size:17px;font-weight:800}
+nav button[aria-current=page]{background:var(--acc);color:var(--accI);box-shadow:0 3px 8px rgb(11 107 95/25%)}
+#dn>b.in{display:block;width:100%;padding:12px 14px;border-radius:8px;background:var(--acc);color:var(--accI);font-size:18px;line-height:1.35;text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:90%;padding:10px 16px;background:var(--ink);color:var(--bg);border-radius:8px;font-size:14px;z-index:9}
 .empty{padding:22px;text-align:center;color:var(--mut)}
-@media(max-width:380px){.r2{grid-template-columns:60px 82px 1fr 38px}}
+@media(max-width:480px){
+  header{padding:10px 12px 6px;gap:8px;flex-wrap:wrap}
+  h1{font-size:20px}#cnt{min-height:32px;padding:5px 10px;font-size:12px}
+  main{padding:6px 8px}
+  nav{margin:6px auto 0;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-bottom-width:1px}
+  nav button{min-height:48px;font-size:16px}
+  .card{padding:12px;border-radius:9px}
+  input,select,textarea,button{min-height:44px}
+  .seg button{min-height:46px;font-size:15px}
+  .row>*{flex-basis:140px}
+  .r1.j{grid-template-columns:1fr 96px}
+  .r2{grid-template-columns:60px 82px 1fr 38px}
+  .fl{grid-template-columns:1fr 1fr}
+  #dn>b.in{font-size:16px;padding:10px 12px}
+}
+@media(max-width:340px){
+  header h1{font-size:18px}header h1 small{display:block;font-size:10px!important;line-height:1.2}
+  #cnt{margin-left:auto;font-size:11px}
+  .g2{grid-template-columns:1fr}
+  .fl{grid-template-columns:1fr}
+  .fl #fc{grid-column:auto!important}
+  .r1.j{grid-template-columns:1fr 88px}
+  .r2{grid-template-columns:56px 76px 1fr 36px}
+  .row>*{flex-basis:120px}
+}
 @media print{body>*:not(main){display:none}main>section:not(#v-catat){display:none}#v-catat>*:not(#paper){display:none}body{background:#fff;padding:0}#paper{box-shadow:none;margin:0 auto;max-width:none}#paper::after{display:none}}
 </style>
 </head>
 <body>
 <header><h1>Nota Digital <small id="ver" style="font-size:12px;color:var(--mut);font-weight:600"></small></h1><span id="cnt"></span></header>
+<nav><button id="t-catat" aria-current="page">Catat</button><button id="t-riwayat">Riwayat</button></nav>
 <main>
 <section id="v-catat" data-t="jual">
  <div id="ed">
@@ -98,7 +124,8 @@ nav button[aria-current=page]{color:var(--acc);box-shadow:inset 0 3px 0 var(--ac
  </div>
  <div id="dn" class="card g1" hidden>
   <b class="in">Nota tersimpan. Bagikan atau cetak:</b>
-  <div class="row" style="margin:0"><button id="pdf">PDF</button><button id="png">Gambar PNG</button><button id="wa">WhatsApp</button></div>
+  <div class="row" style="margin:0"><button id="pdf">PDF</button><button id="png">Gambar PNG</button></div>
+  <div class="row" style="margin:0"><button id="wa">WhatsApp biasa</button><button id="wab">WhatsApp Business</button></div>
   <div class="row" style="margin:0"><button id="ubah">Ubah nota</button><button id="nj" class="pri">Nota baru</button></div>
  </div>
 </section>
@@ -124,7 +151,6 @@ nav button[aria-current=page]{color:var(--acc);box-shadow:inset 0 3px 0 var(--ac
 </section>
 </main>
 <datalist id="names"></datalist><datalist id="shops"></datalist>
-<nav><button id="t-catat" aria-current="page">Catat</button><button id="t-riwayat">Riwayat</button></nav>
 <div id="toast" hidden role="status"></div>
 
 <script>
@@ -136,7 +162,7 @@ const CJ=["Hasil tani","Lainnya"],CB=["Pupuk & obat","Bibit","Upah","Alat & mesi
 const UNITS=["kg","ikat","buah","peti","karung","kwintal","ton","pcs","liter","pack","dus","botol"];
 const METHODS=["Tunai","Transfer","QRIS","Lainnya"],STAT=["Lunas","DP","Belum bayar"];
 const SEED=["Timun","Pepaya","Cabai merah","Cabai rawit","Tomat","Terong","Kangkung","Jagung","Semangka","Melon"];
-const VER="1.6 (8 Des 2026)",TY={jual:"Penjualan",beli:"Pembelian"},W=34;
+const VER="1.7.6 (9 Des 2026)",TY={jual:"Penjualan",beli:"Pembelian"},W=34;
 $("#ver").textContent="v"+VER;
 const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const opts=(a,s)=>a.map(x=>`<option${x===s?" selected":""}>${e(x)}</option>`).join("");
@@ -275,7 +301,18 @@ $("#png").onclick=()=>{const L=lines(cur),cv=document.createElement("canvas"),x=
   cv.width=Math.ceil(W*cw+pd*2);cv.height=L.length*lh+pd*2;
   x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.fillStyle="#111";x.font="20px monospace";x.textBaseline="top";
   L.forEach((s,i)=>x.fillText(s,pd,pd+i*lh));cv.toBlob(b=>{dl(fname(cur)+".png",b);toast("PNG diunduh")})};
-$("#wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("```\n"+lines(cur).join("\n")+"\n```"),"_blank");
+const shareWA=kind=>{
+  const text="```\n"+lines(cur).join("\n")+"\n```",encoded=encodeURIComponent(text),android=/Android/i.test(navigator.userAgent||"");
+  if(android){
+    const pkg=kind==="business"?"com.whatsapp.w4b":"com.whatsapp";
+    const fallback=kind==="business"?"https://api.whatsapp.com/send?text="+encoded:"https://wa.me/?text="+encoded;
+    window.location.href="intent://send?text="+encoded+"#Intent;scheme=whatsapp;package="+pkg+";S.browser_fallback_url="+encodeURIComponent(fallback)+";end";
+  }else{
+    window.open(kind==="business"?"https://api.whatsapp.com/send?text="+encoded:"https://wa.me/?text="+encoded,"_blank");
+  }
+};
+$("#wa").onclick=()=>shareWA("regular");
+$("#wab").onclick=()=>shareWA("business");
 
 /* ---- riwayat ---- */
 async function load(){
